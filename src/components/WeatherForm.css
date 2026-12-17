@@ -1,4 +1,293 @@
-.weather{
+.app-wrapper {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    padding-top: 20px;
+    transition: background 1s ease, color 0.5s ease;
+}
+.tsparticles-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.content-layer {
+    position: relative;
+    z-index: 10;
+    padding-bottom: 40px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+/* Основний рядок: зліва форма/картка, по центру прогноз на рівні «Введіть назву вашого міста» */
+.main-weather-row {
+    display: grid;
+    grid-template-columns: 1fr minmax(320px, 520px) 1fr;
+    align-items: start;
+    gap: 24px;
+    padding: 0 24px;
+}
+
+.weather {
+    grid-column: 1;
+    margin-left: 26px; /* разом із padding 24px дає відступ ~50px зліва */
+    max-width: 380px;
+}
+
+.weather .col-3 {
+    width: 100%;
+    max-width: 100%;
+}
+
+.settings-dock {
+    position: absolute;
+    top: 20px;
+    right: 50px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.settings-dock .form-check {
+    margin: 0;
+    padding-left: 2.5em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.seting {
+    margin-top: 10px;
+    text-align: right;
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(8px);
+    padding: 14px 16px;
+    border-radius: 12px;
+    min-width: 220px;
+}
+
+/* Напівпрозора картка, щоб текст читався на будь-якому фоні */
+.weather-card {
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(8px);
+    padding: 20px;
+    border-radius: 12px;
+    max-width: 380px;
+}
+
+/* --- ФОНИ ДЛЯ РІЗНОЇ ПОГОДИ --- */
+.bg-clear-day {
+    background: linear-gradient(135deg, #2980b9, #6dd5fa);
+    color: #ffffff;
+}
+
+.bg-clear-night {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #ffffff;
+}
+
+.bg-rain {
+    background: linear-gradient(135deg, #232526, #414345);
+    color: #e0e0e0;
+}
+
+.bg-clouds {
+    background: linear-gradient(135deg, #606c88, #3f4c6b);
+    color: #ffffff;
+}
+
+.bg-snow {
+    background: linear-gradient(135deg, #757f9a, #d7dde8);
+    color: #1f2937;
+}
+
+/* --- ЕФЕКТ СОНЦЯ --- */
+.sun-effect {
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 223, 0, 0.9) 0%, rgba(255, 165, 0, 0.3) 50%, transparent 70%);
+    animation: sunPulse 4s infinite alternate ease-in-out;
+    pointer-events: none;
+}
+
+@keyframes sunPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.15); }
+}
+
+/* --- ЕФЕКТ МІСЯЦЯ --- */
+.moon-effect {
+    position: absolute;
+    top: 40px;
+    right: 120px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    box-shadow: -20px 15px 0 0 #f6f1d5;
+    pointer-events: none;
+}
+
+/* --- ЕФЕКТ ХМАР --- */
+.clouds-effect {
+    position: absolute;
+    top: 0;
+    left: -50%;
+    width: 200%;
+    height: 100%;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.2) 0%, transparent 40%),
+                radial-gradient(circle at 70% 30%, rgba(255,255,255,0.15) 0%, transparent 50%);
+    animation: moveClouds 20s linear infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes moveClouds {
+    from { transform: translateX(0); }
+    to { transform: translateX(15%); }
+}
+
+/* --- ДОЩ ТА СНІГ --- */
+/* .particles-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.raindrop {
+    position: absolute;
+    top: -20px;
+    width: 2px;
+    height: 18px;
+    background: rgba(174, 194, 224, 0.7);
+    animation: fallDown linear infinite;
+}
+
+.snowflake {
+    position: absolute;
+    top: -20px;
+    width: 8px;
+    height: 8px;
+    background: #ffffff;
+    border-radius: 50%;
+    opacity: 0.85;
+    animation: fallDown linear infinite;
+}
+
+@keyframes fallDown {
+    to {
+        transform: translateY(105vh);
+    }
+} */
+
+.bg-fog {
+    background: linear-gradient(135deg, #64748b, #94a3b8);
+    color: #ffffff;
+}
+
+/* Полотно часток поверх фону і CSS-світіння, але під контентом */
+.tsparticles-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Гарантуємо, що форма, таблиця та налаштування завжди вище за частки */
+.content-layer {
+    position: relative;
+    z-index: 10;
+}
+
+.settings-dock {
+    position: absolute;
+    top: 20px;
+    right: 50px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+/* --- ТАБЛИЦЯ ПРОГНОЗУ НА 5 ДНІВ ПО ЦЕНТРУ НА РІВНІ ФОРМИ --- */
+.forecast-center-wrapper {
+    grid-column: 2;
+    display: flex;
+    justify-content: center;
+    margin: 0;
+}
+
+.forecast-box {
+    width: 100%;
+    max-width: 520px;
+    background: rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.forecast-title {
+    text-align: center;
+    margin-bottom: 12px;
+    font-size: 1.15rem;
+}
+
+.forecast-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.forecast-table th,
+.forecast-table td {
+    padding: 8px 10px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.forecast-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.forecast-desc {
+    text-transform: capitalize;
+    text-align: left !important;
+}
+
+/* Адаптивність для планшетів і смартфонів */
+@media (max-width: 992px) {
+    .settings-dock {
+        display: none;
+    }
+    .main-weather-row {
+        grid-template-columns: 1fr;
+    }
+
+    .weather,
+    .forecast-center-wrapper {
+        grid-column: 1;
+        margin-left: 0;
+        max-width: 100%;
+    }
+}
+
+
+
+/* старий код */
+/* .weather{
     margin-left: 50px;
 }
 h1 {
@@ -12,4 +301,4 @@ h1 {
 .form-check{
     margin-top: 40px;
     margin-left: 50px;
-}
+} */
