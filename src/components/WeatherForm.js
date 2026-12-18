@@ -1,299 +1,3 @@
-// import './WeatherForm.css';
-// import { useRef, useState, useEffect, useMemo } from "react";
-// const WeatherForm = () => {
-//     const inpCity = useRef('');
-//     const inpCoutry = useRef('');
-//     const apiKey = process.env.REACT_APP_WEATHER_API_KEY;
-//     const [weather, setWeather] = useState(null);
-//     const [forecast, setForecast] = useState([]); // Прогноз на 5 днів
-//     const [error, setError] = useState(null);
-//     const [thema, setThema] = useState("day");
-//     const [showSettings, setShowSettings]=useState(false);
-//     const [settings, setSettings] = useState({
-//         textColor: "#636363",
-//         backgroundColor: "#d9d9d9",
-//         favorite: "",
-//     });
-
-//     const updateTheme = () => {
-//         const currentHour = new Date().getHours();
-//         setThema(currentHour >= 6 && currentHour < 18 ? "day" : "night");
-//     };
-
-//     useEffect(() => {
-//         updateTheme();
-//         const savedSettings = JSON.parse(localStorage.getItem("weatherAppSettings"));
-//         if (savedSettings) {
-//             setSettings(savedSettings);
-//         }
-//     }, []);
-
-//     useEffect(() => {
-//         if (!weather) {
-//             document.body.style.backgroundColor = settings.backgroundColor;
-//             document.body.style.color = settings.textColor;
-//         }
-//     }, [settings, weather]);
-//         // Групуємо 3-годинні прогнози в приблизний список по днях (до 5 днів)
-//     const buildDailyForecast = (list) => {
-//         const byDay = new Map();
-
-//         for (const item of list) {
-//             const dateKey = item.dt_txt.split(" ")[0]; // "YYYY-MM-DD"
-//             if (!byDay.has(dateKey)) {
-//                 byDay.set(dateKey, item);
-//             } else if (item.dt_txt.includes("12:00:00")) {
-//                 // Віддаємо перевагу денному заміру о 12:00
-//                 byDay.set(dateKey, item);
-//             }
-//         }
-
-//         return Array.from(byDay.values()).slice(0, 5);
-//     };
-//     const clickHandle = () => {
-//         const city = inpCity.current.value.trim();
-//         const country = inpCoutry.current.value.trim();
-//         if (!city) {
-//             setError("Введіть назву міста.");
-//             return;
-//         }
-
-//         if (!country) {
-//             setError("Введіть назву країни");
-//             return;
-//         }
-//         fetch(`https://api.openweathermap.org/data/2.5/weather?q=${inpCity.current.value},&appid=${apiKey}&units=metric&lang=ua`)
-//             .then((resp) => {
-//                 if (!resp.ok) {
-//                     throw new Error("Такого міста нема")
-
-//                 }
-//                 // console.log(resp.json());
-
-//                 return resp.json();
-//             })
-
-//             .then((data) => {
-//                 setWeather(data);
-//                 setError(null);
-//                 console.log(data);
-//             })
-
-//             .catch((err) => {
-//                 setError(err.message);
-//                 setWeather(null);
-//             });
-
-//     };
-//     const handleSettingsChange = (e) => {
-//         const { name, value } = e.target;
-//         setSettings((prevSettings) => ({
-//             ...prevSettings,
-//             [name]: value,
-//         }));
-//     };
-
-//     const saveSettings = () => {
-//         localStorage.setItem("weatherAppSettings", JSON.stringify(settings));
-//         alert("Налаштування збережено!");
-//     };
-
-//     const isDay = weather
-//     ?weather.sys?.sunrise * 1000 <= Date.now() && Date.now() <= weather?.sys?.sunset * 1000
-//     :thema === "day";
-//         // 1. Визначаємо тип погоди з відповіді OpenWeatherMap
-//     const getWeatherEffect = () => {
-//         if (!weather) return "default";
-//         const main = weather.weather[0].main.toLowerCase();
-//         if (main.includes("rain") || main.includes("drizzle") || main.includes("thunderstorm")) {
-//             return "rain";
-//         }
-//         if (main.includes("snow")) {
-//             return "snow";
-//         }
-//         if (main.includes("clear")) {
-//             return isDay ? "clear-day" : "clear-night";
-//         }
-//         if (main.includes("cloud") || main.includes("mist") || main.includes("fog")) {
-//             return "clouds";
-//         }
-//         return "default";
-//     };
-
-//     const weatherEffect = getWeatherEffect();
-
-//     // 2. Генеруємо координати крапель/сніжинок один раз, щоб не смикались при кліках
-//     const particles = useMemo(() => {
-//         return Array.from({ length: 60 }).map((_, i) => ({
-//             id: i,
-//             left: `${Math.random() * 100}%`,
-//             duration: `${0.6 + Math.random() * 0.8}s`,
-//             delay: `${Math.random() * 2}s`,
-//         }));
-//     }, []);
-
-//     return (
-//         // Додаємо клас погоди на головний контейнер
-//         <div className={`app-wrapper bg-${weatherEffect}`}>
-            
-//             {/* Ефект сонця */}
-//             {weatherEffect === "clear-day" && <div className="sun-effect"></div>}
-
-//             {/* Ефект місяця та зірок */}
-//             {weatherEffect === "clear-night" && <div className="moon-effect"></div>}
-
-//             {/* Ефект хмар */}
-//             {weatherEffect === "clouds" && <div className="clouds-effect"></div>}
-
-//             {/* Ефект дощу або снігу */}
-//             {(weatherEffect === "rain" || weatherEffect === "snow") && (
-//                 <div className="particles-layer">
-//                     {particles.map((p) => (
-//                         <div
-//                             key={p.id}
-//                             className={weatherEffect === "rain" ? "raindrop" : "snowflake"}
-//                             style={{
-//                                 left: p.left,
-//                                 animationDuration: weatherEffect === "snow" ? `${parseFloat(p.duration) * 3}s` : p.duration,
-//                                 animationDelay: p.delay,
-//                             }}
-//                         />
-//                     ))}
-//                 </div>
-//             )}
-
-//             {/* Основний контент із z-index вище за ефекти */}
-//             <div className="content-layer">
-//                 <h1>Погода у вашому місті:</h1>
-//                 <div className='weather'>
-//                     <div className="col-3">
-//                         <h3>Введіть назву вашого міста:</h3>
-//                         <input type="text" ref={inpCity} className="form-control my-3" placeholder="Наприклад: Одеса" />
-//                         <h3>Введіть назву вашої країни:</h3>
-//                         <input type="text" ref={inpCoutry} className="form-control my-3" placeholder="Наприклад: UA або Україна" />
-//                     </div>
-//                     <button type="button" className="btn btn-success" onClick={clickHandle}>Отримати</button>
-
-//                     {error && <p className="text-danger mt-3">{error}</p>}
-
-//                     {weather && (
-//                         <div className="weather-card mt-3">
-//                             <h3>Місто: {weather.name}</h3>
-//                             <p>Температура: {Math.round(weather.main.temp)}°C</p>
-//                             <p>Вологість: {weather.main.humidity}%</p>
-//                             <p>Опис: {weather.weather[0].description}</p>
-//                             <p>Час сходу сонця: {new Date(weather.sys.sunrise * 1000).toLocaleTimeString()}</p>
-//                             <p>Час заходу сонця: {new Date(weather.sys.sunset * 1000).toLocaleTimeString()}</p>
-//                             {/* Беремо рідну іконку поточної погоди замість статичної 01d */}
-//                             <img
-//                                 src={`https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png`}
-//                                 alt={weather.weather[0].description}
-//                                 width="100"
-//                             />
-//                         </div>
-//                     )}
-//                 </div>
-
-//                 <div className="form-check form-switch">
-//                     <input
-//                         className="form-check-input"
-//                         type="checkbox"
-//                         role="switch"
-//                         id="flexSwitchCheckDefault"
-//                         checked={showSettings}
-//                         onChange={() => setShowSettings(!showSettings)}
-//                     />
-//                     <label className="form-check-label" htmlFor="flexSwitchCheckDefault">Показати налаштування</label>
-//                 </div>
-
-//                 {showSettings && (
-//                     <div className="seting">
-//                         <h3 className="mt-5">Налаштування</h3>
-//                         <label>Колір тексту:</label>
-//                         <div>
-//                             <input type="color" name="textColor" value={settings.textColor}
-//                                 onChange={handleSettingsChange} className="form-control mb-3" />
-//                             <label>Колір Фону:</label>
-//                             <input type="color" name="backgroundColor" value={settings.backgroundColor}
-//                                 onChange={handleSettingsChange} className="form-control mb-3" />
-//                             <label>Улюблене місто:</label>
-//                             <input type="text" name="favorite" value={settings.favorite}
-//                                 onChange={handleSettingsChange} className="form-control mb-3" />
-//                         </div>
-//                         <button className="btn btn-primary" onClick={saveSettings}>Зберегти</button>
-//                     </div>
-//                 )}
-//             </div>
-//         </div>
-//     );
-//     //застарілий код
-
-//     // return (
-//     //     <div className={`${thema === "day" ? { textColor: "#2b2b2b", backgroundColor: "#fafafa" } : { textColor: "#fafafa", backgroundColor: "#2b2b2b" }}`}>
-
-//     //         <h1 > Погода у вашому місті:</h1>
-//     //         <div className='weather'>
-//     //             <div className="col-3">
-//     //                 <h3>Введіть назву вашого міста:</h3>
-//     //                 <input type="text" ref={inpCity} className="form-control my-3" placeholder="Наприклад: Одеса"></input>
-//     //                 <h3>Введіть назву вашої країни:</h3>
-//     //                 <input type="text" ref={inpCoutry} className="form-control my-3" placeholder="Наприклад: Україна"></input>
-//     //             </div>
-//     //             <button type="button" className="btn btn-outline-success" onClick={clickHandle}>Отримати</button>
-
-
-//     //             {error && <p className="text-danger mt-3">{error}</p>}
-
-//     //             {weather && (
-//     //                 <div className="mt-3">
-//     //                     <h3>Місто: {weather.name}</h3>
-//     //                     <p>Температура: {weather.main.temp}°C</p>
-//     //                     <p>Вологість: {weather.main.humidity}%</p>
-//     //                     <p>Опис: {weather.weather[0].description}</p>
-
-//     //                     <p>Час сходу сонця: {new Date(weather.sys.sunrise * 1000).toLocaleTimeString()}</p>
-//     //                     <p>Час заходу сонця:{new Date(weather.sys.sunset * 1000).toLocaleTimeString()}</p>
-//     //                     <img
-//     //                         src={isDay ? "https://openweathermap.org/img/wn/01d@2x.png" : " https://openweathermap.org/img/wn/01n@2x.png"}
-//     //                         alt={isDay ? "Сонце" : "Місяць"}
-//     //                         width="100" />
-
-//     //                 </div>
-
-//     //             )}
-//     //         </div>
-//     //         <div class="form-check form-switch">
-//     //         <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault"
-//     //         checked={showSettings}
-//     //         onChange={() => setShowSettings(!showSettings)}
-//     //         />
-//     //         <label class="form-check-label" for="flexSwitchCheckDefault">Показати налаштування</label>
-//     //         </div>
-//     //         {showSettings && (
-//     //         <div className="seting">
-//     //             <h3 className="mt-5">Налаштування</h3>
-
-//     //             <label>Колір тексту:</label>
-
-//     //             <div >
-//     //                 <input type="color" name="textColor" value={settings.textColor}
-//     //                     onChange={handleSettingsChange} className="form-control mb-3" />
-//     //                 <label>Колір Фону:</label>
-//     //                 <input type="color" name="backgroundColor" value={settings.backgroundColor}
-//     //                     onChange={handleSettingsChange} className="form-control mb-3" />
-//     //                 <label>Улюблене місто:</label>
-//     //                 <input type="text" name="favorite" value={settings.favorite}
-//     //                     onChange={handleSettingsChange} className="form-control mb-3" />
-//     //             </div>
-//     //             <button className="btn btn-outline-primary" onClick={saveSettings}>Зберегти</button>
-//     //         </div>
-
-//     //         )}
-//     //     </div>
-//     // );
-// };
-// export default WeatherForm;
-
 import './WeatherForm.css';
 import WeatherParticles from "./WeatherParticles";
 import { useRef, useState, useEffect, useMemo } from "react";
@@ -324,6 +28,16 @@ const WeatherForm = () => {
         if (savedSettings) {
             setSettings(savedSettings);
         }
+
+        const savedLocation = JSON.parse(localStorage.getItem("lastWeatherLocation"));
+        if (savedLocation?.city && savedLocation?.country) {
+            if (inpCity.current) inpCity.current.value = savedLocation.city;
+            if (inpCoutry.current) inpCoutry.current.value = savedLocation.country;
+            fetchWeatherForLocation(savedLocation.city, savedLocation.country);
+        } else if (savedSettings?.favorite) {
+            // Запасний варіант: якщо останньої локації ще немає, але задано улюблене місто
+            if (inpCity.current) inpCity.current.value = savedSettings.favorite;
+        }
     }, []);
 
     useEffect(() => {
@@ -350,19 +64,23 @@ const WeatherForm = () => {
         return Array.from(byDay.values()).slice(0, 5);
     };
 
-    const clickHandle = () => {
-        const city = inpCity.current.value.trim();
-        const country = inpCoutry.current.value.trim();
-        if (!city) {
+    // const clickHandle = () => {
+    //     const city = inpCity.current.value.trim();
+    //     const country = inpCoutry.current.value.trim();
+    const fetchWeatherForLocation = (city, country) => {
+        const trimmedCity = city.trim();
+        const trimmedCountry = country.trim();
+
+        if (!trimmedCity) {
             setError("Введіть назву міста.");
             return;
         }
-        if (!country) {
+        if (!trimmedCountry) {
             setError("Введіть назву країни");
             return;
         }
 
-        const query = `${encodeURIComponent(city)},${encodeURIComponent(country)}`;
+        const query = `${encodeURIComponent(trimmedCity)},${encodeURIComponent(trimmedCountry)}`;
         const currentUrl = `https://api.openweathermap.org/data/2.5/weather?q=${query}&appid=${apiKey}&units=metric&lang=ua`;
         const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${query}&appid=${apiKey}&units=metric&lang=ua`;
 
@@ -379,12 +97,21 @@ const WeatherForm = () => {
                 setWeather(currentData);
                 setForecast(buildDailyForecast(forecastData.list || []));
                 setError(null);
+
+                // Зберігаємо успішно знайдену локацію після перезавантаження
+                localStorage.setItem(
+                    "lastWeatherLocation",
+                    JSON.stringify({ city: trimmedCity, country: trimmedCountry })
+                );
             })
             .catch((err) => {
                 setError(err.message);
                 setWeather(null);
                 setForecast([]);
             });
+    };
+    const clickHandle = () => {
+    fetchWeatherForLocation(inpCity.current.value, inpCoutry.current.value);
     };
 
     const handleSettingsChange = (e) => {
